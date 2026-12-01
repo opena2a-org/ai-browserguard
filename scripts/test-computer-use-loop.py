@@ -26,7 +26,7 @@ def api_call(messages, tools):
     req = urllib.request.Request(
         'https://api.anthropic.com/v1/messages',
         data=json.dumps({
-            'model': 'claude-sonnet-4-5-20250929',
+            'model': 'claude-sonnet-4-6',
             'max_tokens': 4096,
             'tools': tools,
             'messages': messages,

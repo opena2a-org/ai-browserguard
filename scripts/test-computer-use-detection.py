@@ -23,7 +23,7 @@ def call_computer_use(messages, tools):
     req = urllib.request.Request(
         'https://api.anthropic.com/v1/messages',
         data=json.dumps({
-            'model': 'claude-sonnet-4-5-20250929',
+            'model': 'claude-sonnet-4-6',
             'max_tokens': 4096,
             'anthropic_beta': ['computer-use-2025-01-24'],
             'tools': tools,
