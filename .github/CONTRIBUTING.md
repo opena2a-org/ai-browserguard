@@ -12,7 +12,7 @@ git checkout -b feat/short-description   # always branch from main
 # ... make changes ...
 npm run build && npm test                 # verify locally before opening PR
 git push -u origin feat/short-description
-gh pr create --title "..." --body "..."  # open PR; Claude review posts automatically
+gh pr create --title "..." --body "..."  # open PR; the automated review posts automatically
 ```
 
 Squash-merge all PRs. Do not use regular merge commits.

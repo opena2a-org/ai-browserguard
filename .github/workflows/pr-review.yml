@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   review:
-    name: Claude PR Review
+    name: Automated review
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,7 @@ jobs:
           fi
           echo "full_bytes=$FULL" >> "$GITHUB_OUTPUT"
 
-      - name: Run Claude review
+      - name: Run automated review
         id: review
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
