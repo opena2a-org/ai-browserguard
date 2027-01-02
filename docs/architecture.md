@@ -46,11 +46,11 @@ Declared in `manifest.json`:
 
 | Permission | Purpose |
 |-----------|---------|
-| `activeTab` | Access to the currently active tab for detection |
 | `storage` | Persist sessions, rules, settings to `chrome.storage.local` |
 | `alarms` | Periodic delegation expiration checks (every 1 minute) |
-| `tabs` | Query all tabs to broadcast kill switch / delegation updates |
 | `notifications` | Chrome system notifications for detected agents, boundary violations and kill switch |
+| `debugger` | Detect a Chrome DevTools Protocol client attached to the browser (`chrome.debugger.getTargets()`); with Browser-layer blocking on, attach a session to tabs delegated to an agent |
+| `downloads` | Save an exported session report as a JSON file; monitor downloads created while an agent is detected |
 | `<all_urls>` (host) | Content script injection on every page for agent detection |
 
 ### Keyboard Shortcut
@@ -384,6 +384,7 @@ All persistent data is stored in `chrome.storage.local`. The top-level schema is
 
 ```typescript
 interface StorageSchema {
+  storageSchemaVersion: number;  // Schema version of the stored layout
   sessions: AgentSession[];       // Last 5 sessions, newest first
   delegationRules: DelegationRule[]; // All delegation rules (only one active)
   settings: UserSettings;          // User preferences
@@ -448,6 +449,11 @@ AgentSession created (handleDetection, for a tab with no open stored session)
 | `maxSessions` | `number` | `5` |
 | `maxDetectionLogEntries` | `number` | `100` |
 | `autoBlockUnknownAgents` | `boolean` | `false` |
+| `registryLookupEnabled` | `boolean` | `false` |
+| `registryBaseUrl` | `string` | `'https://api.oa2a.org'` |
+| `autoBlockUntrustedAgents` | `boolean` | `false` |
+| `cdpEnforcementEnabled` | `boolean` | `false` |
+| `aiSafetyTxtEnabled` | `boolean` | `false` |
 
 ### Storage Access Pattern
 
@@ -529,9 +535,9 @@ The delegation engine's default posture is deny-all:
 4. **Action not listed**: `evaluateActionRestrictions()` returns `allowed: false` if the capability is not in the restriction list.
 5. **Limited preset default**: Site patterns default to `block` for the `limited` preset, requiring explicit allowlisting.
 
-### No External Network Calls
+### No External Network Calls by Default
 
-AI Browser Guard makes zero outbound network requests. All detection, evaluation, and storage happens locally using Chrome APIs. The `manifest.json` does not declare any network-related permissions beyond `<all_urls>` host permissions (which are used solely for content script injection, not for `fetch` or `XMLHttpRequest`).
+By default AI Browser Guard makes zero outbound network requests. All detection, evaluation, and storage happens locally using Chrome APIs. Two optional features, both off by default, each make one kind of request with `fetch`: the registry trust lookup (`src/registry/client.ts`) and site safety declarations (`src/aisafety/client.ts`); see [privacy.md](privacy.md).
 
 ### Content Security Policy Compliance
 
